@@ -76,7 +76,7 @@ td:not(:nth-child(2)){font-variant-numeric:tabular-nums}
 <a href="#" onclick="return false">SCORES</a>
 <a href="#" onclick="return false">SCHEDULE</a>
 <a href="#" onclick="return false">STANDINGS</a>
-<a href="#" onclick="return false">TEAMS</a>
+<a href="#" onclick="showTeams();return false">TEAMS</a>
 </nav>
 
 <main>
@@ -110,6 +110,17 @@ td:not(:nth-child(2)){font-variant-numeric:tabular-nums}
 <tbody id="tableBody"></tbody>
 </table>
 </div>
+</section>
+  <section id="teamsPage" style="display:none">
+  <div class="heading">
+    <div>
+      <h1>All Teams</h1>
+      <div class="subtitle">Earth Football League • Season 10</div>
+    </div>
+  </div>
+  <div id="teamGrid" class="team-grid">
+    <p>Loading teams...</p>
+  </div>
 </section>
 </main>
 
@@ -221,20 +232,37 @@ const SUPABASE_KEY = "sb_publishable_9C0cW_fK8SyvY1eXITYVWQ_3xL-NjLH";
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 console.log("EFL Network connected to Supabase!");
-  async function testTeams() {
+  async function showTeams() {
+  const main = document.querySelector("main");
+  const teamsPage = document.getElementById("teamsPage");
+
+  [...main.children].forEach(section => {
+    section.style.display = "none";
+  });
+
+  teamsPage.style.display = "block";
+
+  const grid = document.getElementById("teamGrid");
+  grid.innerHTML = "<p>Loading teams...</p>";
+
   const { data, error } = await db
     .from("teams")
-    .select("id, name, logo_url");
+    .select("id, name, logo_url")
+    .order("name");
 
   if (error) {
-    console.error("Team database error:", error);
-  } else {
-    console.log("Teams loaded:", data);
-    console.table(data);
+    grid.innerHTML = "<p>Could not load teams.</p>";
+    console.error(error);
+    return;
   }
-}
 
-testTeams();
+  grid.innerHTML = data.map(team => `
+    <div class="team-card">
+      <img src="${team.logo_url || ''}" alt="${team.name} logo">
+      <h2>${team.name}</h2>
+    </div>
+  `).join("");
+showTeams();
 </script>
 </body>
 </html>
