@@ -196,6 +196,20 @@ const SUPABASE_KEY = "sb_publishable_9C0cW_fK8SyvY1eXITYVWQ_3xL-NjLH";
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 console.log("EFL Network connected to Supabase!");
+  async function testTeams() {
+  const { data, error } = await db
+    .from("teams")
+    .select("id, name, logo_url");
+
+  if (error) {
+    console.error("Team database error:", error);
+  } else {
+    console.log("Teams loaded:", data);
+    console.table(data);
+  }
+}
+
+testTeams();
 </script>
 </body>
 </html>
